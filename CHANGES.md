@@ -1,5 +1,9 @@
 # Changelog
 
+**1.20.0** (2026-12-22)
+  * `Occurrence` now only accepts keyword arguments (`kw_only=True`), as the documentation already showed; custom
+    rules constructing it positionally need to pass the fields by name (#95)
+
 **1.19.2** (2026-12-02)
   * Declared the licence as an SPDX expression with `license-files` instead of the licence classifier; the build
     requires `hatchling>=1.27`

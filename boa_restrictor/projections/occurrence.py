@@ -2,8 +2,7 @@ import dataclasses
 from pathlib import Path
 
 
-# TODO: Add kw_only when we drop Python 3.9 support
-@dataclasses.dataclass
+@dataclasses.dataclass(kw_only=True)
 class Occurrence:
     rule_id: str
     rule_label: str
