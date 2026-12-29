@@ -1,5 +1,8 @@
 # Changelog
 
+**1.21.0** (2026-12-29)
+  * DBR006 also reports tuples and lists of pairs passed directly to `choices=` on model fields (#86)
+
 **1.20.0** (2026-12-22)
   * `Occurrence` now only accepts keyword arguments (`kw_only=True`), as the documentation already showed; custom
     rules constructing it positionally need to pass the fields by name (#95)

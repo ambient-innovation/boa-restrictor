@@ -17,6 +17,7 @@ class MyModel(models.Model):
         ("P", "Pending"),
     )
     status = models.CharField(max_length=1, choices=STATUS_CHOICES)
+    priority = models.IntegerField(choices=[(1, "High"), (2, "Low")])
 
 
 # Also detected outside of models
@@ -63,6 +64,10 @@ class Task(models.Model):
 
 Inside a model, every tuple-of-pairs assignment is reported. Elsewhere only one whose name ends in
 `CHOICES` is, because a tuple of pairs is an ordinary data structure outside that context.
+
+DBR006 also reports a tuple or list of pairs passed directly to `choices=` on a Django model field.
+For a multiline declaration it points to the line where the field call starts. Referring to a named
+constant does not produce a second report. Form and serializer fields are not checked.
 
 A class counts as a model when a base is spelled `models.Model` (or `Model`, or an aliased models module),
 when its body assigns at least one Django model field, or when it inherits from a model declared in the

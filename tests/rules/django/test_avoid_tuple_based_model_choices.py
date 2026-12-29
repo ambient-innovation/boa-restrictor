@@ -48,6 +48,39 @@ class MyModel(models.Model):
     )
 
 
+def test_inline_choices_report_the_field_line():
+    source_tree = ast.parse("""from django.db import models as db
+from django.db.models import IntegerField as Number
+
+class Task(Base):
+    status = db.CharField(
+        max_length=1,
+        choices=(("a", "Active"), ("i", "Inactive")),
+    )
+    priority = Number(choices=[(1, "High"), (2, "Low")])
+""")
+
+    occurrences = AvoidTupleBasedModelChoices.run_check(file_path=Path("models.py"), source_tree=source_tree)
+
+    assert [occurrence.line_number for occurrence in occurrences] == [5, 9]
+
+
+def test_inline_choices_ignore_non_model_fields_and_non_literal_choices():
+    source_tree = ast.parse("""class Task(models.Model):
+    status = models.CharField(choices=Status.choices)
+    priority = models.IntegerField(choices=[])
+    name = models.CharField(validators=(("a", "A"),))
+
+class TaskForm(forms.Form):
+    status = forms.ChoiceField(choices=(("a", "A"),))
+
+class TaskSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=[("a", "A")])
+""")
+
+    assert AvoidTupleBasedModelChoices.run_check(file_path=Path("fields.py"), source_tree=source_tree) == []
+
+
 def test_integer_choices_ok():
     source_tree = ast.parse("""class MyModel(models.Model):
     class StatusChoices(models.IntegerChoices):

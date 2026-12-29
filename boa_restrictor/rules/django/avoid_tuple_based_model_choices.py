@@ -2,8 +2,10 @@ import ast
 
 from boa_restrictor.common.ast_utils import index_classes_by_name
 from boa_restrictor.common.django_models import (
+    find_declared_field_calls,
     find_model_field_aliases,
     find_model_module_aliases,
+    is_any_model_field_call,
     is_django_model_class,
 )
 from boa_restrictor.common.file_detection import is_layer_file
@@ -21,6 +23,7 @@ class AvoidTupleBasedModelChoices(Rule):
     when it declares model fields or inherits from a model declared in the same file, so neither an
     abstract base next door nor one defined in another file hides it.
 
+    A model field declaring the pairs inline in its choices keyword is reported at the field call.
     Migrations are exempt: they are generated and out of the developer's hands.
 
     A violation is always reported on the line the assignment starts on, so a "# noqa: DBR006" belongs
@@ -99,5 +102,12 @@ class AvoidTupleBasedModelChoices(Rule):
                         for target in node.targets
                     ):
                         occurrences.append(self._create_occurrence(node.lineno))
+
+        # A reference to a named constant is already handled at its assignment.
+        for field in find_declared_field_calls(self.source_tree):
+            if is_any_model_field_call(field, field_aliases=field_aliases, module_aliases=module_aliases) and any(
+                keyword.arg == "choices" and self._is_tuple_based_choices(keyword.value) for keyword in field.keywords
+            ):
+                occurrences.append(self._create_occurrence(field.lineno))
 
         return sorted(occurrences, key=lambda occurrence: occurrence.line_number)
